@@ -78,4 +78,28 @@ class IngredientController extends Controller
             return $this->badRequestRes();
         }
     }
+
+    public function getById(Ingredient $ingredient)
+    {
+        return $this->okRes(IngredientResource::make($ingredient));
+    }
+    
+    public function updateIngredient (IngredientRequest $request, Ingredient $ingredient)
+    {
+        try {
+            DB::beginTransaction();
+
+            $ingredient->update([
+                'name' => $request->name,
+                'unit' => $request->unit
+            ]);
+            DB::commit();
+            return $this->okRes(['item' => new IngredientResource($ingredient)]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Create Customer Error:', ['exception' => $th->getMessage()]);
+
+            return $this->badRequestRes();
+        }
+    }
 }

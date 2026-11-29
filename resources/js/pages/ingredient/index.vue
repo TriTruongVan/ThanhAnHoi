@@ -50,7 +50,7 @@ const onSearch = async (event:any) =>{
     suggestions.value = searchResp.data.data.items
 }
 
-const onPageChange = async (event) => {
+const onPageChange = async (event:any) => {
     page.value = event.page + 1
     rows.value = event.rows
 
@@ -69,6 +69,13 @@ watch(selectedIngredient ,async (newValue:any) => {
         await loadData(1, rows.value)
     }
 })
+
+const editIngredient = (event: any) => {
+    const ingredientId = event.data.id
+    router.push({
+        name: "IngredientUpdate", params: {id: ingredientId}
+    })
+}
 </script>
 <template>
     <div
@@ -182,6 +189,7 @@ watch(selectedIngredient ,async (newValue:any) => {
                         :loading="false"
                         data-key="id"
                         class="custom-datatable"
+                        @row-click="editIngredient"
                         row-hover
                     >
                         <template #empty>

@@ -13,3 +13,11 @@ export const searchIngredient = async (search = '') => {
 export const create = async (name, unit) => {
     return axios.post(route('ingredient.create'), {name, unit})
 }
+
+export const getIngredientById = async (id) => {
+    return axios.get(route('ingredient.getById', id))
+}
+
+export const update = async (id, ingredient) => {
+    return axios.put(route('ingredient.update', id), ingredient)
+}
