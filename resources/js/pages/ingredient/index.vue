@@ -7,6 +7,7 @@ import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
 import Paginator from 'primevue/paginator';
 import Button from 'primevue/button';
+import { useRouter } from 'vue-router';
 
 const loading = ref(false)
 const toast = useToast()
@@ -18,6 +19,7 @@ const sortOrder = ref("desc")
 const page = ref(1)
 const rows = ref(20)
 const total = ref(0)
+const router = useRouter()
 
 onMounted( async () => {
     await loadData()
@@ -61,7 +63,7 @@ const onIngredientSelect = (event: any) => {
     listIngredient.value = [selected]
 }
 
-watch(selectedIngredient ,async (newValue) => {
+watch(selectedIngredient ,async (newValue:any) => {
     if(!newValue) {
         page.value = 1
         await loadData(1, rows.value)
@@ -100,6 +102,7 @@ watch(selectedIngredient ,async (newValue) => {
                         </div>
                     </div>
                     <Button
+                        @click="router.push('/ingredient/create')"
                         label="Tạo nguyên liệu"
                         icon="pi pi-plus"
                         class="p-button-rounded !bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 dark:text-white"

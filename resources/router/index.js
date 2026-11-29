@@ -127,6 +127,12 @@ const router = createRouter({
             component: () => import('../js/pages/ingredient/index.vue'),
             meta: { requiresAuth: true }
         },
+        {
+            path: '/ingredient/create',
+            name: 'IngredientCreate',
+            component: () => import('../js/pages/ingredient/Create.vue'),
+            meta: { requiresAuth: true }
+        },
     ]
 })
 export default router;

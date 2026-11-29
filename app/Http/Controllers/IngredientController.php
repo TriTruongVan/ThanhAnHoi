@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IngredientRequest;
 use App\Http\Resources\IngredientResource;
 use App\Http\Resources\PaginateResource;
 use App\Models\Ingredient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class IngredientController extends Controller
 {
@@ -55,5 +58,24 @@ class IngredientController extends Controller
         $items = $query->get(["id", "name", "unit"]);
 
         return $this->okRes(compact("items"));
+    }
+
+    public function createIngredient(IngredientRequest $request) 
+    {
+        try {
+            DB::beginTransaction();
+            
+            $ingredient = Ingredient::create([
+                'name' => $request->name,
+                'unit' => $request->unit
+            ]);
+            DB::commit();
+            return $this->okRes(['item' => new IngredientResource($ingredient)]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Create Customer Error:', ['exception' => $th->getMessage()]);
+
+            return $this->badRequestRes();
+        }
     }
 }
