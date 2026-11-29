@@ -9,3 +9,7 @@ export const searchIngredient = async (search = '') => {
         params: {search}
     })
 }
+
+export const create = async (name, unit) => {
+    return axios.post(route('ingredient.create'), {name, unit})
+}
