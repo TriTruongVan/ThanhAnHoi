@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Ingredient;
 use App\Models\Supplier;
 use Illuminate\Database\Seeder;
 
@@ -16,82 +15,38 @@ class SupplierSeeder extends Seeder
             [
                 'name' => 'Đại lý thịt bò A',
                 'phone' => '0900000001',
-                'address' => 'Đà Nẵng',
+                'street' => 'Lê Lợi',
+                'ward' => 1,
+                'city' => 1,
+                'ingredient_id' => 3,
             ],
             [
                 'name' => 'Đại lý rau củ B',
                 'phone' => '0900000002',
-                'address' => 'Đà Nẵng',
+                'street' => 'Trần Phú',
+                'ward' => 1,
+                'city' => 1,
+                'ingredient_id' => 102,
             ],
             [
                 'name' => 'Đại lý hải sản C',
                 'phone' => '0900000003',
-                'address' => 'Đà Nẵng',
+                'street' => 'Đường Nguyễn Huệ',
+                'ward' => 1,
+                'city' => 1,
+                'ingredient_id' => 97,
             ],
         ];
 
-        foreach ($suppliers as $supplier) {
-            Supplier::updateOrCreate(
-                ['name' => $supplier['name']],
-                $supplier
-            );
+        foreach ($suppliers as $item) {
+            $ingredientId = $item['ingredient_id'];
+
+            unset($item['ingredient_id']);
+
+            $supplier = Supplier::create($item);
+
+            $supplier->ingredients()->attach($ingredientId);
         }
-
-        // Lấy nhà cung cấp
-        $supplierBeef = Supplier::where('name', 'Đại lý thịt bò A')->first();
-
-        $supplierVegetable = Supplier::where('name', 'Đại lý rau củ B')->first();
-
-        $supplierSeafood = Supplier::where('name', 'Đại lý hải sản C')->first();
-
-        // Gán nguyên liệu cho nhà cung cấp thịt bò
-        $supplierBeef->ingredients()->sync(
-            Ingredient::whereIn('name', [
-                'Thịt bò',
-                'Gân bò',
-                'Bê non',
-                'Thịt dê',
-                'Thịt heo',
-                'Giò heo',
-                'Sườn heo',
-                'Cốt lết heo',
-            ])->pluck('id')
-        );
-
-        // Gán nguyên liệu cho nhà cung cấp rau củ
-        $supplierVegetable->ingredients()->sync(
-            Ingredient::whereIn('name', [
-                'Cà rốt',
-                'Cải xanh',
-                'Bông cải xanh',
-                'Khoai tây',
-                'Mướp hương',
-                'Hành lá',
-                'Hành tây',
-                'Cà chua',
-                'Dưa leo',
-                'Rau thơm',
-                'Rau răm',
-                'Xà lách',
-                'Hoa chuối',
-            ])->pluck('id')
-        );
-
-        // Gán nguyên liệu cho nhà cung cấp hải sản
-        $supplierSeafood->ingredients()->sync(
-            Ingredient::whereIn('name', [
-                'Tôm',
-                'Mực',
-                'Cá bớp',
-                'Cá mú',
-                'Cá chim',
-                'Cá diêu hồng',
-                'Cá cu',
-                'Nghêu',
-                'Chíp chíp',
-                'Thịt cua',
-            ])->pluck('id')
-        );
 
         $this->command->info("Finish seeding a Supplier");
     }

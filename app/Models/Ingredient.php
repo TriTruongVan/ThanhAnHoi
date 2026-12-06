@@ -18,7 +18,7 @@ class Ingredient extends Model
                 ->withTimestamps();
     }
 
-    public function supplier()
+    public function suppliers()
     {
         return $this->belongsToMany(Supplier::class);
     }
