@@ -84,6 +84,7 @@ Route::middleware(AuthAdminUser::class)->group(function() {
 
     Route::controller(SupplierController::class)->prefix('supplier')->group(function(){
         Route::get('/', 'getAllSupplier')->name('supplier.getAll');
+        Route::get('/search', 'searchSupplier')->name('supplier.search');
         Route::post('/create', 'createSupplier')->name('supplier.getAll');
     });
 

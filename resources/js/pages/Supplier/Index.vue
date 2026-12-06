@@ -1,13 +1,13 @@
 
-<script setup>
+<script setup lang="ts">
 import Button from "primevue/button";
 import AutoComplete from "primevue/autocomplete";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import Paginator from "primevue/paginator";
 import { useToast } from "primevue/usetoast";
-import { getSupplier } from "../../../services/supplierService"
-import { onMounted, ref } from "vue";
+import { getSupplier, searchSupplier } from "../../../services/supplierService"
+import { onMounted, ref, watch } from "vue";
 import { useRouter } from 'vue-router';
 
 const loading = ref(false)
@@ -17,6 +17,9 @@ const rows = ref(20)
 const total = ref(0)
 const router = useRouter()
 const listSupplier = ref([])
+const suggestions = ref([])
+const selectedSupplier = ref(null)
+const currentQuery = ref("")
 
 onMounted( async () => {
     await loadData()
@@ -26,9 +29,6 @@ const loadData = async (pageNumber = page.value, pageSize = rows.value) =>{
     loading.value = true
     try {
         const resp = await getSupplier(pageNumber, pageSize)
-        console.log('====================================');
-        console.log(resp);
-        console.log('====================================');
         const pagination = resp.data.data
         listSupplier.value = pagination.data
         total.value = pagination.total
@@ -42,6 +42,45 @@ const loadData = async (pageNumber = page.value, pageSize = rows.value) =>{
     } finally {
         loading.value = false
     }
+}
+
+const onSearch = async (event: any) => {
+    const query = event.query
+    currentQuery.value = query
+
+    if (query.length >= 2) {
+        const searchResp = await searchSupplier(query)
+        suggestions.value = searchResp.data.data.items.slice(0, 10)
+    }
+}
+
+const isPhoneNumber = (query: string) => {
+    const digitCount = (query.match(/\d/g) || []).length
+    return digitCount >= query.length * 0.7
+}
+
+const getOptionLabel = (option: any) => {
+    return isPhoneNumber(currentQuery.value) ? option.phone : option.name
+}
+
+const onSupplierSelect = (event: any) => {
+    const selected = event.value
+
+    listSupplier.value = [selected]
+}
+
+watch(selectedSupplier ,async (newValue:any) => {
+    if(!newValue || typeof newValue === 'string') {
+        page.value = 1
+        await loadData(1, rows.value)
+    }
+})
+
+const onPageChange = async (event:any) => {
+    page.value = event.page + 1
+    rows.value = event.rows
+
+    await loadData(page.value, rows.value)
 }
 </script>
 
@@ -97,11 +136,31 @@ const loadData = async (pageNumber = page.value, pageSize = rows.value) =>{
                         </div>
 
                         <AutoComplete
-                            :suggestions="[]"
+                            :suggestions="suggestions"
+                            @complete="onSearch"
+                            v-model="selectedSupplier"
+                            @item-select="onSupplierSelect"
+                            :option-label="getOptionLabel"
                             class="w-full"
-                            input-class="w-full !pl-12 !pr-4 !py-3 !rounded-xl !border-2 !border-gray-200 dark:!border-gray-600 focus:!border-indigo-500 dark:focus:!border-indigo-400 !shadow-sm"
+                            input-class="w-full !pl-12 !pr-4 !py-3 !rounded-xl"
                             placeholder="Tìm kiếm theo tên, số điện thoại hoặc địa chỉ..."
-                        />
+                        >
+                            <template #option="{ option }">
+                                <div class="flex flex-col gap-1 py-1">
+                                    <span class="font-semibold">
+                                        {{ option.name }}
+                                    </span>
+
+                                    <span class="text-sm text-gray-500">
+                                        {{ option.phone }}
+                                    </span>
+
+                                    <span class="text-sm text-gray-500">
+                                        {{ option.address }}
+                                    </span>
+                                </div>
+                            </template>
+                        </AutoComplete>
                     </div>
                 </div>
             </div>
@@ -242,17 +301,13 @@ const loadData = async (pageNumber = page.value, pageSize = rows.value) =>{
                             </template>
                         </Column>
 
-                        <Column
-                            field="ingredients"
-                            header="Nguyên liệu"
-                            style="min-width: 280px;"
-                        >
+                        <Column field="ingredients" header="Nguyên liệu">
                             <template #body="{ data }">
-                                <div class="flex flex-wrap gap-2 py-2">
+                                <div class="flex flex-wrap gap-2">
                                     <span
                                         v-for="ingredient in data.ingredients"
                                         :key="ingredient.id"
-                                        class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-sm"
+                                        class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700"
                                     >
                                         {{ ingredient.name }}
                                     </span>
@@ -278,19 +333,37 @@ const loadData = async (pageNumber = page.value, pageSize = rows.value) =>{
                                     class="pi pi-info-circle text-indigo-600 dark:text-indigo-400 text-sm"
                                 ></i>
                             </div>
-
                             <span
                                 class="text-sm font-medium text-gray-700 dark:text-gray-300"
                             >
-                                Hiển thị 0 đến 0 trong tổng số 0 nhà cung cấp
+                                Hiển thị
+                                <span
+                                    class="text-indigo-600 dark:text-indigo-400 font-bold"
+                                >
+                                    1
+                                </span>
+                                đến
+                                <span
+                                    class="text-indigo-600 dark:text-indigo-400 font-bold"
+                                >
+                                    {{ total }}
+                                </span>
+                                trong tổng số
+                                <span
+                                    class="text-indigo-600 dark:text-indigo-400 font-bold"
+                                >
+                                    {{ total }}
+                                </span>
+                                nhà cung cấp
                             </span>
                         </div>
 
                         <Paginator
-                            :rows="20"
-                            :total-records="0"
+                            :rows="rows"
+                            :total-records="total"
                             :rows-per-page-options="[10, 20, 30, 50, 100]"
                             class="custom-paginator"
+                            @page="onPageChange"
                         />
                     </div>
                 </div>
