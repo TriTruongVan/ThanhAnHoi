@@ -30,6 +30,30 @@ class SupplierController extends Controller
         $supplier = $query->paginate($request->size);
         return $this->okRes(PaginateResource::make($supplier, SupplierResource::class));
     }
+    
+    public function searchSupplier(Request $request)
+    {
+        $search = $request->search;
+
+        $query = Supplier::with('ingredients:id,name');
+
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('phone', 'LIKE', "%{$search}%")
+                ->orWhere('street', 'LIKE', "%{$search}%");
+        });
+
+        $items = $query->get([
+            'id',
+            'name',
+            'phone',
+            'street',
+            'ward',
+            'city',
+        ]);
+
+        return $this->okRes(compact('items'));
+    }
 
     public function createSupplier()
     {
