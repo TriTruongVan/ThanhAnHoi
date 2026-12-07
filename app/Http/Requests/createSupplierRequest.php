@@ -4,34 +4,26 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class createSupplierRequest extends FormRequest
+class CreateSupplierRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
-            'street' => 'required|string',
+            'street' => 'required|string|max:255',
             'ward' => 'required|numeric|between:1,26',
-            'city' => 'required|numeric',
-            'ingredient_ids' => 'required|array',
-            'ingredient_ids.*' => 'required|exists:ingredients,id',
+
+            'ingredient_ids' => 'required|array|min:1',
+            'ingredient_ids.*' => 'required|integer|distinct|exists:ingredients,id',
         ];
     }
-    
+
     public function messages(): array
     {
         return [
@@ -44,11 +36,18 @@ class createSupplierRequest extends FormRequest
             'phone.max' => 'Số điện thoại không được vượt quá 20 ký tự.',
 
             'street.required' => 'Vui lòng nhập tên đường.',
+            'street.string' => 'Tên đường không hợp lệ.',
+            'street.max' => 'Tên đường không được vượt quá 255 ký tự.',
+
             'ward.required' => 'Vui lòng chọn phường.',
-            'city.required' => 'Vui lòng chọn thành phố.',
+            'ward.numeric' => 'Phường không hợp lệ.',
 
             'ingredient_ids.required' => 'Vui lòng chọn nguyên liệu.',
             'ingredient_ids.array' => 'Danh sách nguyên liệu không hợp lệ.',
+            'ingredient_ids.min' => 'Vui lòng chọn ít nhất một nguyên liệu.',
+            'ingredient_ids.*.required' => 'Nguyên liệu không được để trống.',
+            'ingredient_ids.*.integer' => 'ID nguyên liệu không hợp lệ.',
+            'ingredient_ids.*.distinct' => 'Không được chọn trùng nguyên liệu.',
             'ingredient_ids.*.exists' => 'Nguyên liệu được chọn không tồn tại.',
         ];
     }

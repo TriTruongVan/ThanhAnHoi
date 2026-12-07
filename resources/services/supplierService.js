@@ -9,3 +9,7 @@ export const searchSupplier = async (search = '') => {
         params: {search}
     })
 }
+
+export const createSupplier = async (supplier) => {
+    return axios.post(route('supplier.create'), supplier)
+}

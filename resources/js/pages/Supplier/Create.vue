@@ -5,14 +5,38 @@ import Dropdown from "primevue/dropdown";
 import { useRouter } from "vue-router";
 import { getAllWards } from "../../../services/userService";
 import { useToast } from "primevue/usetoast";
+import MultiSelect from "primevue/multiselect";
+import { getIngredient } from "../../../services/ingredientService";
+import AutoComplete from "primevue/autocomplete";
+import { createSupplier, searchSupplier } from "../../../services/supplierService";
 
 const router = useRouter()
 const loading = ref(false)
 const toast = useToast()
 const listWard = ref([])
+const listIngredient = ref([])
+const filteredSuppliers = ref([])
+
+const supplier = ref({
+    name: "",
+    phone: "",
+    street: "",
+    ward: null,
+    ingredient_ids: [],
+});
+
+const onSupplierSelect = (event) => {
+    const selectedSupplier = event.value;
+
+    supplier.value.name = selectedSupplier.name;
+    supplier.value.phone = selectedSupplier.phone;
+    supplier.value.street = selectedSupplier.street;
+    supplier.value.ward = selectedSupplier.ward;
+};
 
 onMounted( async () => {
-    await loadWards()
+    await loadWards(),
+    await loadIngredient()
 })
 
 const loadWards = async () =>{
@@ -30,9 +54,6 @@ const loadWards = async () =>{
             return
         }
     } catch (error) {
-        console.log('====================================');
-        console.log(error.data);
-        console.log('====================================');
         toast.add({
             severity: 'error',
             summary: 'Lỗi',
@@ -41,6 +62,60 @@ const loadWards = async () =>{
         })
     }
 }
+
+const loadIngredient = async () =>{
+    loading.value = true
+    try {
+        const respListIngredient = await getIngredient()
+        listIngredient.value = respListIngredient.data.data.data
+    } catch (error) {
+        toast.add({
+            severity: 'error',
+            summary: 'Lỗi',
+            detail: 'Cập nhật địa chỉ thất bại',
+            life: 3000
+        })
+    }
+}
+
+const handleSummit = async () =>{
+    loading.value = true
+    try {
+        await createSupplier(supplier.value)
+        toast.add({
+            severity: 'success',
+            summary: 'Thành công',
+            detail: 'Tạo nhà cung cấp thành công',
+            life: 3000
+        })
+        router.push('/supplier')
+    } catch (error) {
+        console.log(error);
+        
+        toast.add({
+            severity: 'error',
+            summary: 'Lỗi',
+            detail: error.response?.data?.message || 'Có lỗi xảy ra',
+            life: 3000
+        })
+    }
+}
+
+const searchSuppliers = async (event) => {
+    const query = event.query.trim();
+
+    if (query.length >= 2) {
+        try {
+            const response = await searchSupplier(query);
+            filteredSuppliers.value = response.data?.data?.items?.slice(0, 10) || [];
+        } catch (error) {
+            console.error("Lỗi tìm kiếm nhà cung cấp:", error);
+            filteredSuppliers.value = [];
+        }
+    } else {
+        filteredSuppliers.value = [];
+    }
+};
 </script>
 
 <template>
@@ -144,6 +219,7 @@ const loadWards = async () =>{
                                         </label>
 
                                         <InputText
+                                            v-model="supplier.name"
                                             placeholder="Nhập tên nhà cung cấp"
                                             class="w-full !py-3 !px-4 !rounded-xl !border-2 !border-gray-200 dark:!border-gray-600 focus:!border-indigo-500 dark:focus:!border-indigo-400 !shadow-sm"
                                         />
@@ -165,10 +241,24 @@ const loadWards = async () =>{
                                             <span class="text-red-500">*</span>
                                         </label>
 
-                                        <InputText
-                                            placeholder="Nhập số điện thoại (10 số)"
-                                            class="w-full !py-3 !px-4 !rounded-xl !border-2 !border-gray-200 dark:!border-gray-600 focus:!border-indigo-500 dark:focus:!border-indigo-400 !shadow-sm"
-                                        />
+                                        <AutoComplete
+                                            v-model="supplier.phone"
+                                            :suggestions="filteredSuppliers"
+                                            optionLabel="phone"
+                                            @complete="searchSuppliers"
+                                            @item-select="onSupplierSelect"
+                                            placeholder="Nhập số điện thoại nhà cung cấp"
+                                            class="w-full"
+                                            inputClass="w-full"
+                                        >
+                                            <template #option="{ option }">
+                                                <div class="flex flex-col">
+                                                    <span class="font-bold">{{ option.name }}</span>
+                                                    <span>{{ option.phone }}</span>
+                                                    <small>{{ option.address }}</small>
+                                                </div>
+                                            </template>
+                                        </AutoComplete>
                                     </div>
 
                                     <!-- Đường -->
@@ -188,6 +278,7 @@ const loadWards = async () =>{
                                         </label>
 
                                         <InputText
+                                            v-model="supplier.street"
                                             placeholder="Nhập tên đường"
                                             class="w-full !py-3 !px-4 !rounded-xl !border-2 !border-gray-200 dark:!border-gray-600 focus:!border-indigo-500 dark:focus:!border-indigo-400 !shadow-sm"
                                         />
@@ -210,6 +301,7 @@ const loadWards = async () =>{
                                         </label>
 
                                         <Dropdown
+                                            v-model="supplier.ward"
                                             :options="listWard"
                                             placeholder="Chọn xã / phường"
                                             class="w-full custom-dropdown"
@@ -217,6 +309,36 @@ const loadWards = async () =>{
                                             option-value="id"
                                         />
                                     </div>
+                                </div>
+
+                                <!-- Nguyên liệu cung cấp -->
+                                <div class="space-y-2">
+                                    <label
+                                        class="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                                    >
+                                        <div
+                                            class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"
+                                        >
+                                            <i
+                                                class="pi pi-box text-purple-600 dark:text-purple-400 text-xs"
+                                            ></i>
+                                        </div>
+
+                                        <span>Nguyên liệu cung cấp</span>
+                                        <span class="text-red-500">*</span>
+                                    </label>
+
+                                    <MultiSelect
+                                        v-model="supplier.ingredient_ids"
+                                        :options="listIngredient"
+                                        optionLabel="name"
+                                        optionValue="id"
+                                        placeholder="Chọn nguyên liệu"
+                                        display="chip"
+                                        :filter="true"
+                                        filterPlaceholder="Tìm kiếm nguyên liệu..."
+                                        class="w-full custom-multiselect"
+                                    />
                                 </div>
 
                                 <!-- Action Buttons -->
@@ -233,6 +355,7 @@ const loadWards = async () =>{
                                     </button>
 
                                     <button
+                                        @click="handleSummit"
                                         type="button"
                                         class="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl"
                                     >
@@ -336,6 +459,21 @@ const loadWards = async () =>{
                                         Địa chỉ bao gồm tên đường và xã/phường
                                     </span>
                                 </li>
+
+                                <li class="flex items-start gap-3">
+                                    <div
+                                        class="w-6 h-6 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0 mt-0.5"
+                                    >
+                                        <i
+                                            class="pi pi-check text-purple-600 dark:text-purple-400 text-xs"
+                                        ></i>
+                                    </div>
+
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                                        Chọn các nguyên liệu mà nhà cung cấp có thể cung cấp.
+                                        Có thể chọn nhiều nguyên liệu cùng lúc.
+                                    </span>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -357,4 +495,5 @@ const loadWards = async () =>{
 .custom-dropdown :deep(.p-dropdown-trigger) {
     @apply !w-10;
 }
+
 </style>
