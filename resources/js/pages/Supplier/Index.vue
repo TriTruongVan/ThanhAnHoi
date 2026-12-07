@@ -120,6 +120,7 @@ const onPageChange = async (event:any) => {
                     </div>
 
                     <Button
+                        @click="router.push('supplier/create')"
                         label="Tạo nhà cung cấp"
                         icon="pi pi-plus"
                         class="p-button-rounded !bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 dark:text-white"

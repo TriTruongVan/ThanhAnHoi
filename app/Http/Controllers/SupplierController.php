@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\City;
+use App\Http\Requests\createSupplierRequest;
 use App\Http\Resources\PaginateResource;
 use App\Http\Resources\SupplierResource;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SupplierController extends Controller
 {
@@ -55,8 +59,26 @@ class SupplierController extends Controller
         return $this->okRes(compact('items'));
     }
 
-    public function createSupplier()
+    public function createSupplier(createSupplierRequest $request)
     {
+        try {
+            DB::beginTransaction();
 
+            $supplier = Supplier::create([
+                'name' => $request->name,
+                'street' => $request->street,
+                'ward' => $request->ward,
+                'city' => City::DA_NANG->value,
+                'phone' => $request->phone,
+            ]);
+            $supplier->ingredients()->attach($request->ingredient_ids);
+            DB::commit();
+            return $this->okRes();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Create Customer Error:', ['exception' => $th->getMessage()]);
+
+            return $this->badRequestRes();
+        }
     }
 }
