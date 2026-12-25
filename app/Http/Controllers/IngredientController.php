@@ -14,19 +14,25 @@ class IngredientController extends Controller
 {
     public function getAllIngredient(Request $request)
     {
-        // 1. Bắt đầu truy vấn bảng nguyên liệu
+        // 1. Bắt đầu truy vấn
         $query = Ingredient::query();
 
-        // 2. Nhận thông tin sắp xếp từ Vue
+        // 2. Tìm kiếm nguyên liệu
+        $search = $request->input('search');
+
+        if ($search) {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        // 3. Nhận thông tin sắp xếp
         $sortBy = $request->input('sortBy', 'created_at');
         $sortDir = strtoupper($request->input('sortDir', 'DESC'));
 
-        // 3. Kiểm tra chiều sắp xếp
         if (!in_array($sortDir, ['ASC', 'DESC'])) {
             $sortDir = 'DESC';
         }
 
-        // 4. Chọn cột cần sắp xếp
+        // 4. Sắp xếp
         switch ($sortBy) {
             case 'name':
                 $query->orderBy('name', $sortDir);
@@ -41,11 +47,17 @@ class IngredientController extends Controller
                 break;
         }
 
-        // 5. Lấy dữ liệu theo trang
-        $ingredient = $query->paginate($request->size);
+        // 5. Phân trang
+        $ingredient = $query->paginate(
+            $request->input('size', 20)
+        );
 
-        // 6. Định dạng và trả response
-        return $this->okRes(PaginateResource::make($ingredient,IngredientResource::class)
+        // 6. Trả response
+        return $this->okRes(
+            PaginateResource::make(
+                $ingredient,
+                IngredientResource::class
+            )
         );
     }
 

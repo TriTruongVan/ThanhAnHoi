@@ -128,6 +128,12 @@ const router = createRouter({
             meta: { requiresAuth: true }
         },
         {
+            path: '/supplier/:id',
+            name: 'SupplierUpdate',
+            component: () => import('../js/pages/Supplier/Detail.vue'),
+            meta: { requiresAuth: true }
+        },
+        {
             path: '/ingredient',
             name: 'Ingredient',
             component: () => import('../js/pages/ingredient/index.vue'),

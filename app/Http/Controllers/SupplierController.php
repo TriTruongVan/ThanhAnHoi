@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\City;
 use App\Http\Requests\createSupplierRequest;
+use App\Http\Requests\updateSupplierRequest;
 use App\Http\Resources\PaginateResource;
 use App\Http\Resources\SupplierResource;
 use App\Models\Supplier;
@@ -81,4 +82,33 @@ class SupplierController extends Controller
             return $this->badRequestRes();
         }
     }
+
+    public function getById(Supplier $supplier)
+    {
+        $supplier->load('ingredients');
+
+        return $this->okRes(SupplierResource::make($supplier));
+    }
+
+    public function updateSupplier (updateSupplierRequest $request, Supplier $supplier)
+    {
+        try {
+            DB::beginTransaction();
+            $supplier->update([
+                'name' => $request->name,
+                'phone' => $request->phone,
+                'street' => $request->street,
+                'ward' => $request->ward,
+            ]);
+            $supplier->ingredients()->sync($request->ingredient_ids);
+            DB::commit();
+            return $this->okRes([ 'item' => new SupplierResource($supplier->load('ingredients'))]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Create Customer Error:', ['exception' => $th->getMessage()]);
+
+            return $this->badRequestRes();
+        }
+    }
+    
 }

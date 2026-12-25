@@ -150,7 +150,7 @@ const handleCreate = async () =>{
 
                                     <InputText
                                         v-model="unit"
-                                        placeholder="Ví dụ: kg, gam, bó, gói..."
+                                    placeholder="Ví dụ: kg, gam, bó, gói..."
                                         class="w-full !py-3 !px-4 !rounded-xl !border-2 !border-gray-200 dark:!border-gray-600 focus:!border-indigo-500 dark:focus:!border-indigo-400 !shadow-sm"
                                     />
                                 </div>
