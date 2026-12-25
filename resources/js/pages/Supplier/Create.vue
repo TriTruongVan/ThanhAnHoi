@@ -90,8 +90,6 @@ const handleSummit = async () =>{
         })
         router.push('/supplier')
     } catch (error) {
-        console.log(error);
-        
         toast.add({
             severity: 'error',
             summary: 'Lỗi',

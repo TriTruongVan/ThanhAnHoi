@@ -13,3 +13,12 @@ export const searchSupplier = async (search = '') => {
 export const createSupplier = async (supplier) => {
     return axios.post(route('supplier.create'), supplier)
 }
+
+export const getSupplierById = async (id) => {
+    return axios.get(route('supplier.getById', id))
+}
+
+export const update = async (id, supplier) => {
+    return axios.put(route('supplier.update', id), supplier)
+}
+

@@ -82,6 +82,13 @@ const onPageChange = async (event:any) => {
 
     await loadData(page.value, rows.value)
 }
+
+const editSupplier = (event : any) => {
+    const supplierId = event.data.id
+    router.push({
+        name:"SupplierUpdate", params: {id: supplierId}
+    })
+}
 </script>
 
 <template>
@@ -207,6 +214,7 @@ const onPageChange = async (event:any) => {
                         class="custom-datatable"
                         row-hover
                         selection-mode="single"
+                        @row-click="editSupplier"
                     >
                         <template #empty>
                             <div
